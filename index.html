@@ -19,79 +19,69 @@ header{
  background:#101e32;
  border-bottom:1px solid #263d59;
 }
-.logo{
- font-size:29px;
- font-weight:bold;
- color:#54ddd2;
+.logo{font-size:30px;font-weight:bold;color:#54ddd2}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:15px;
+ padding:15px;
+ background:#101e32;
 }
-.logo span{color:white}
-header p{color:#a9b9ce;font-size:13px}
-main{
- max-width:650px;
- margin:45px auto;
- padding:20px;
-}
-h1{font-size:34px;text-align:center}
-.intro{
- text-align:center;
- color:#a9b9ce;
- line-height:1.6;
-}
-.box{
- margin-top:30px;
- padding:25px;
- background:#14243a;
- border:1px solid #304663;
- border-radius:16px;
- text-align:center;
-}
-.upload{
- display:block;
- margin:20px 0;
- padding:35px 15px;
- border:2px dashed #54ddd2;
- border-radius:12px;
- cursor:pointer;
-}
-.upload strong{
- display:block;
- font-size:19px;
- margin:10px;
-}
-input{display:none}
 button{
- background:#54ddd2;
- color:#081321;
  border:0;
  border-radius:9px;
- padding:14px 24px;
- font-size:16px;
+ padding:13px 20px;
+ background:#54ddd2;
+ color:#091321;
  font-weight:bold;
  cursor:pointer;
 }
-button:disabled{opacity:.4}
+nav button{background:#263d59;color:white}
+main{padding:25px 18px;max-width:700px;margin:auto}
+h1{text-align:center;font-size:32px}
+.subtitle{text-align:center;color:#a9bbd0;line-height:1.6}
+.upload{
+ margin-top:35px;
+ padding:35px 15px;
+ text-align:center;
+ border:2px dashed #54ddd2;
+ border-radius:15px;
+ background:#15263d;
+}
+input{max-width:100%;margin:20px 0}
 #preview{
  max-width:100%;
- max-height:280px;
+ max-height:300px;
  margin-top:20px;
  border-radius:10px;
 }
-#status{
- margin-top:20px;
- color:#54ddd2;
- line-height:1.6;
+.action{
+ display:block;
+ margin:25px auto;
+ padding:17px 30px;
+ font-size:17px;
 }
-.note{
- margin-top:25px;
- color:#a9b9ce;
- font-size:12px;
- line-height:1.6;
+.card{
+ background:#15263d;
+ padding:20px;
+ margin:15px 0;
+ border-radius:12px;
 }
+.hidden{display:none}
+.small{color:#a9bbd0;font-size:14px}
+.history-item{
+ background:#15263d;
+ padding:15px;
+ margin:12px 0;
+ border-radius:10px;
+ overflow-wrap:anywhere;
+}
+.delete{background:#e35d69;color:white;padding:9px 14px}
 footer{
  text-align:center;
- color:#8295ad;
- padding:25px;
- font-size:12px;
+ color:#a9bbd0;
+ padding:30px 15px;
+ font-size:13px;
 }
 </style>
 </head>
@@ -99,117 +89,240 @@ footer{
 <body>
 
 <header>
- <div class="logo">◈ Tru<span>Vision AI</span></div>
+ <div class="logo">◇ TruVision AI</div>
  <p>See the truth behind every image and video.</p>
 </header>
 
+<nav>
+ <button onclick="showPage('home')">Home</button>
+ <button onclick="showPage('history')">Scan History</button>
+</nav>
+
 <main>
+
+<section id="home">
 
 <h1>Can you trust what you see?</h1>
 
-<p class="intro">
-Upload an image or video to prepare it for an
-AI authenticity check.
+<p class="subtitle">
+Select an image or video to prepare it for an authenticity check.
 </p>
 
-<div class="box">
+<div class="upload">
 
-<label class="upload" for="media">
- <div style="font-size:40px">📁</div>
- <strong>Upload Image or Video</strong>
- <span style="color:#a9b9ce">
- Select a JPG, PNG or MP4 file
- </span>
-</label>
+<h2>📁 Upload Image or Video</h2>
+
+<p class="small">Select JPG, PNG or MP4 files</p>
 
 <input type="file" id="media"
-accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+accept="image/jpeg,image/png,video/mp4">
 
-<div id="filename"></div>
+<div id="previewArea"></div>
 
-<img id="preview" style="display:none">
+</div>
 
-<video id="video" controls
-style="display:none;width:100%;margin-top:20px;border-radius:10px">
-</video>
-
-<br><br>
-
-<button id="scan" disabled>
+<button class="action" onclick="analyseMedia()">
 Analyse Media
 </button>
 
-<div id="status"></div>
+<div id="result" class="card hidden"></div>
 
-</div>
+</section>
 
-<div class="note">
-<strong>Privacy:</strong> This prototype previews your
-selected file locally. It does not upload your media
-to a server or perform actual AI detection yet.
-</div>
+<section id="history" class="hidden">
+
+<h1>Scan History</h1>
+
+<p class="subtitle">
+Your previous scans are saved on this device.
+</p>
+
+<div id="historyList"></div>
+
+<button class="delete" onclick="clearHistory()">
+Delete All History
+</button>
+
+</section>
 
 </main>
 
 <footer>
-© 2026 TruVision AI · Worldwide
+TruVision AI © 2026<br><br>
+Privacy: Your scan history is stored locally on your device.
 </footer>
 
 <script>
 
-const media = document.getElementById("media");
-const scan = document.getElementById("scan");
-const status = document.getElementById("status");
-const preview = document.getElementById("preview");
-const video = document.getElementById("video");
-const filename = document.getElementById("filename");
-
 let selectedFile = null;
-let fileURL = null;
 
-media.addEventListener("change", function(){
+const media = document.getElementById("media");
 
- const file = this.files[0];
+media.addEventListener("change",function(){
 
- if(!file) return;
+ selectedFile = this.files[0];
 
- if(!file.type.startsWith("image/") &&
- !file.type.startsWith("video/")){
- alert("Please select an image or video.");
- return;
- }
-
- selectedFile = file;
-
- if(fileURL) URL.revokeObjectURL(fileURL);
-
- fileURL = URL.createObjectURL(file);
-
- preview.style.display = "none";
- video.style.display = "none";
-
- if(file.type.startsWith("image/")){
- preview.src = fileURL;
- preview.style.display = "block";
- }else{
- video.src = fileURL;
- video.style.display = "block";
- }
-
- filename.textContent = file.name;
- scan.disabled = false;
- status.textContent = "";
-
-});
-
-scan.addEventListener("click",function(){
+ const area = document.getElementById("previewArea");
+ area.innerHTML = "";
 
  if(!selectedFile) return;
 
- status.textContent =
- "Media selected successfully. The TruVision AI detection engine is not connected yet. No authenticity verdict is available.";
+ const url = URL.createObjectURL(selectedFile);
+
+ let preview;
+
+ if(selectedFile.type.startsWith("image/")){
+   preview = document.createElement("img");
+   preview.src = url;
+ }else if(selectedFile.type.startsWith("video/")){
+   preview = document.createElement("video");
+   preview.src = url;
+   preview.controls = true;
+ }else{
+   alert("Please select a JPG, PNG or MP4 file.");
+   selectedFile = null;
+   return;
+ }
+
+ preview.id = "preview";
+ area.appendChild(preview);
 
 });
+
+function analyseMedia(){
+
+ if(!selectedFile){
+   alert("Please upload an image or video first.");
+   return;
+ }
+
+ const record = {
+   name:selectedFile.name,
+   type:selectedFile.type.startsWith("image/") ?
+       "Image" : "Video",
+   date:new Date().toLocaleString(),
+   status:"Awaiting AI detection engine"
+ };
+
+ let history = JSON.parse(
+   localStorage.getItem("truvisionHistory") || "[]"
+ );
+
+ history.unshift(record);
+
+ localStorage.setItem(
+   "truvisionHistory",
+   JSON.stringify(history)
+ );
+
+ const result = document.getElementById("result");
+
+ result.classList.remove("hidden");
+
+ result.innerHTML = `
+ <h2>Media Received Successfully!</h2>
+ <p><strong>File:</strong> ${escapeHTML(record.name)}</p>
+ <p><strong>Type:</strong> ${record.type}</p>
+ <p><strong>Status:</strong> Saved to scan history</p>
+ <p class="small">
+ Actual AI authenticity detection is not connected yet.
+ No authenticity verdict has been made.
+ </p>
+ `;
+
+ selectedFile = null;
+ media.value = "";
+
+ document.getElementById("previewArea").innerHTML = "";
+
+}
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+function showPage(page){
+
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("history").classList.add("hidden");
+
+ document.getElementById(page).classList.remove("hidden");
+
+ if(page==="history") loadHistory();
+
+}
+
+function loadHistory(){
+
+ const list = document.getElementById("historyList");
+
+ let history = JSON.parse(
+   localStorage.getItem("truvisionHistory") || "[]"
+ );
+
+ if(history.length===0){
+   list.innerHTML="<div class='card'>No scan history yet.</div>";
+   return;
+ }
+
+ list.innerHTML="";
+
+ history.forEach(function(item,index){
+
+   const div=document.createElement("div");
+
+   div.className="history-item";
+
+   div.innerHTML=`
+   <h3>${escapeHTML(item.name)}</h3>
+   <p>Type: ${escapeHTML(item.type)}</p>
+   <p>Date: ${escapeHTML(item.date)}</p>
+   <p class="small">${escapeHTML(item.status)}</p>
+   <button class="delete" onclick="deleteRecord(${index})">
+   Delete
+   </button>
+   `;
+
+   list.appendChild(div);
+
+ });
+
+}
+
+function deleteRecord(index){
+
+ let history=JSON.parse(
+   localStorage.getItem("truvisionHistory") || "[]"
+ );
+
+ history.splice(index,1);
+
+ localStorage.setItem(
+   "truvisionHistory",
+   JSON.stringify(history)
+ );
+
+ loadHistory();
+
+}
+
+function clearHistory(){
+
+ if(!confirm("Delete all scan history?")) return;
+
+ localStorage.removeItem("truvisionHistory");
+
+ loadHistory();
+
+}
 
 </script>
 
