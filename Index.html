@@ -1,1 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruVision AI</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#091321;
+ color:white;
+}
+header{
+ padding:22px;
+ text-align:center;
+ background:#101e32;
+ border-bottom:1px solid #263d59;
+}
+.logo{
+ font-size:29px;
+ font-weight:bold;
+ color:#54ddd2;
+}
+.logo span{color:white}
+header p{color:#a9b9ce;font-size:13px}
+main{
+ max-width:650px;
+ margin:45px auto;
+ padding:20px;
+}
+h1{font-size:34px;text-align:center}
+.intro{
+ text-align:center;
+ color:#a9b9ce;
+ line-height:1.6;
+}
+.box{
+ margin-top:30px;
+ padding:25px;
+ background:#14243a;
+ border:1px solid #304663;
+ border-radius:16px;
+ text-align:center;
+}
+.upload{
+ display:block;
+ margin:20px 0;
+ padding:35px 15px;
+ border:2px dashed #54ddd2;
+ border-radius:12px;
+ cursor:pointer;
+}
+.upload strong{
+ display:block;
+ font-size:19px;
+ margin:10px;
+}
+input{display:none}
+button{
+ background:#54ddd2;
+ color:#081321;
+ border:0;
+ border-radius:9px;
+ padding:14px 24px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.4}
+#preview{
+ max-width:100%;
+ max-height:280px;
+ margin-top:20px;
+ border-radius:10px;
+}
+#status{
+ margin-top:20px;
+ color:#54ddd2;
+ line-height:1.6;
+}
+.note{
+ margin-top:25px;
+ color:#a9b9ce;
+ font-size:12px;
+ line-height:1.6;
+}
+footer{
+ text-align:center;
+ color:#8295ad;
+ padding:25px;
+ font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">◈ Tru<span>Vision AI</span></div>
+ <p>See the truth behind every image and video.</p>
+</header>
+
+<main>
+
+<h1>Can you trust what you see?</h1>
+
+<p class="intro">
+Upload an image or video to prepare it for an
+AI authenticity check.
+</p>
+
+<div class="box">
+
+<label class="upload" for="media">
+ <div style="font-size:40px">📁</div>
+ <strong>Upload Image or Video</strong>
+ <span style="color:#a9b9ce">
+ Select a JPG, PNG or MP4 file
+ </span>
+</label>
+
+<input type="file" id="media"
+accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+
+<div id="filename"></div>
+
+<img id="preview" style="display:none">
+
+<video id="video" controls
+style="display:none;width:100%;margin-top:20px;border-radius:10px">
+</video>
+
+<br><br>
+
+<button id="scan" disabled>
+Analyse Media
+</button>
+
+<div id="status"></div>
+
+</div>
+
+<div class="note">
+<strong>Privacy:</strong> This prototype previews your
+selected file locally. It does not upload your media
+to a server or perform actual AI detection yet.
+</div>
+
+</main>
+
+<footer>
+© 2026 TruVision AI · Worldwide
+</footer>
+
+<script>
+
+const media = document.getElementById("media");
+const scan = document.getElementById("scan");
+const status = document.getElementById("status");
+const preview = document.getElementById("preview");
+const video = document.getElementById("video");
+const filename = document.getElementById("filename");
+
+let selectedFile = null;
+let fileURL = null;
+
+media.addEventListener("change", function(){
+
+ const file = this.files[0];
+
+ if(!file) return;
+
+ if(!file.type.startsWith("image/") &&
+ !file.type.startsWith("video/")){
+ alert("Please select an image or video.");
+ return;
+ }
+
+ selectedFile = file;
+
+ if(fileURL) URL.revokeObjectURL(fileURL);
+
+ fileURL = URL.createObjectURL(file);
+
+ preview.style.display = "none";
+ video.style.display = "none";
+
+ if(file.type.startsWith("image/")){
+ preview.src = fileURL;
+ preview.style.display = "block";
+ }else{
+ video.src = fileURL;
+ video.style.display = "block";
+ }
+
+ filename.textContent = file.name;
+ scan.disabled = false;
+ status.textContent = "";
+
+});
+
+scan.addEventListener("click",function(){
+
+ if(!selectedFile) return;
+
+ status.textContent =
+ "Media selected successfully. The TruVision AI detection engine is not connected yet. No authenticity verdict is available.";
+
+});
+
+</script>
+
+</body>
+</html>
